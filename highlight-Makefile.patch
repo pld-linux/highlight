@@ -1,57 +1,58 @@
-diff -urN highlight-3.34.orig/src/makefile highlight-3.34/src/makefile
---- highlight-3.34.orig/src/makefile	2017-01-24 22:56:25.702768453 +0100
-+++ highlight-3.34/src/makefile	2017-01-24 22:57:44.332773964 +0100
-@@ -2,7 +2,7 @@
- # This file will compile the highlight library and binaries.
- # See INSTALL for instructions.
+--- highlight-4.22/src/makefile.orig	2026-11-05 18:21:55.000000000 +0100
++++ highlight-4.22/src/makefile	2026-12-05 22:24:32.140867957 +0100
+@@ -21,8 +21,8 @@
  
--# Add -DHL_DATA_DIR=\"/your/path/\" to CFLAGS if you want to define a
-+# Add -DHL_DATA_DIR=\"/your/path/\" to CXXFLAGS if you want to define a
- # custom installation directory not listed in INSTALL.
- # Copy *.conf, ./langDefs, ./themes and ./plugins to /your/path/.
- # See ../makefile for the definition of ${data_dir}
-@@ -19,13 +19,13 @@
+ # Compiler and Linker Flags
+ # -MMD -MP generates dependency files automatically
+-CFLAGS += -Wall -O2 -DNDEBUG -std=c++17 -D_FILE_OFFSET_BITS=64 -MMD -MP
+-CFLAGS_DILU = -fno-strict-aliasing
++CXXFLAGS += -Wall -O2 -DNDEBUG -std=c++17 -D_FILE_OFFSET_BITS=64 -MMD -MP
++CXXFLAGS_DILU = -fno-strict-aliasing
+ CXX_DIR = -DHL_DATA_DIR=\"$(HL_DATA_DIR)\" -DHL_CONFIG_DIR=\"$(HL_CONFIG_DIR)\"
+ CPPFLAGS += -I $(INCLUDE_DIR)
  
- QMAKE ?= qmake
- 
--CFLAGS:=-Wall -O2 ${CFLAGS} -DNDEBUG -std=c++17 -D_FILE_OFFSET_BITS=64
-+CXXFLAGS:=-Wall -O2 ${CFLAGS} -DNDEBUG -std=c++17 -D_FILE_OFFSET_BITS=64
- 
--#CFLAGS:= -fPIC -O2 -g -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS -fexceptions -fstack-protector-strong -grecord-gcc-switches -fasynchronous-unwind-tables -fstack-clash-protection
-+#CXXFLAGS:= -fPIC -O2 -g -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS -fexceptions -fstack-protector-strong -grecord-gcc-switches -fasynchronous-unwind-tables -fstack-clash-protection
- 
--#CFLAGS:=-ggdb -O0 ${CFLAGS} -std=c++17
-+#CXXFLAGS:=-ggdb -O0 ${CFLAGS} -std=c++17
- 
--CFLAGS_DILU=-fno-strict-aliasing
-+CXXFLAGS_DILU=-fno-strict-aliasing
- 
- SO_VERSION=4.0
- 
-@@ -63,7 +63,7 @@
+@@ -36,7 +36,7 @@
  endif
  
  ifdef PIC
--	CFLAGS+=-fPIC
-+	CXXFLAGS+=-fPIC
+-	CFLAGS += -fPIC
++	CXXFLAGS += -fPIC
  endif
  
- ifneq ($(OS), Windows_NT)
-@@ -73,7 +73,7 @@
- #LDFLAGS = ${LDFLAGS} -s
- #LDFLAGS= -Wl,--as-needed
+ # Object Definitions
+@@ -77,7 +77,7 @@
  
--CXX_COMPILE=${CXX} ${CFLAGS} -c -I ${INCLUDE_DIR} ${LUA_CFLAGS}
-+CXX_COMPILE=${CXX} ${CXXFLAGS} -c -I ${INCLUDE_DIR} ${LUA_CFLAGS}
+ lib-shared: libhighlight.so.$(SO_VERSION)
  
- # Data directories (data dir, configuration file dir)
- CXX_DIR=-DHL_DATA_DIR=\"${HL_DATA_DIR}\" -DHL_CONFIG_DIR=\"${HL_CONFIG_DIR}\"
-@@ -235,7 +235,7 @@
- LuaUtils.o: ${DILU_DIR}LuaUtils.cpp
- 	${CXX_COMPILE} ${DILU_DIR}LuaUtils.cpp
- LuaValue.o: ${DILU_DIR}LuaValue.cpp
--	${CXX_COMPILE} ${CFLAGS_DILU} ${DILU_DIR}LuaValue.cpp
-+	${CXX_COMPILE} ${CXXFLAGS_DILU} ${DILU_DIR}LuaValue.cpp
- LuaVariable.o: ${DILU_DIR}LuaVariable.cpp
- 	${CXX_COMPILE} ${DILU_DIR}LuaVariable.cpp
- LuaWrappers.o: ${DILU_DIR}LuaWrappers.cpp
+-libhighlight.so.$(SO_VERSION): CFLAGS += -fPIC
++libhighlight.so.$(SO_VERSION): CXXFLAGS += -fPIC
+ libhighlight.so.$(SO_VERSION): $(ALL_LIB_OBJS)
+ 	$(CXX) -shared -Wl,-soname,libhighlight.so.$(SO_VERSION) -o $@ -lc $^
+ 
+@@ -88,21 +88,21 @@
+ 
+ # Pattern Rules
+ %.o: %.cpp
+-	$(CXX) $(CFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) -c $< -o $@
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) -c $< -o $@
+ 
+ %.o: %.cc
+-	$(CXX) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -c $< -o $@
+ 
+ # Specialized rules for objects requiring directory paths
+ datadir.o: datadir.cpp
+-	$(CXX) $(CFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) $(CXX_DIR) -c $< -o $@
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) $(CXX_DIR) -c $< -o $@
+ 
+ main.o: main.cpp
+-	$(CXX) $(CFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) $(CXX_DIR) -c $< -o $@
++	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(LUA_CFLAGS) $(CXX_DIR) -c $< -o $@
+ 
+ # Apply special Diluculum flag
+ LuaValue.o: LuaValue.cpp
+-	$(CXX) $(CFLAGS) $(CFLAGS_DILU) $(CPPFLAGS) $(LUA_CFLAGS) -c $< -o $@
++	$(CXX) $(CXXFLAGS) $(CXXFLAGS_DILU) $(CPPFLAGS) $(LUA_CFLAGS) -c $< -o $@
+ 
+ # Include generated dependencies
+ -include $(DEPS)
